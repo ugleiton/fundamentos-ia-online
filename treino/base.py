@@ -90,8 +90,8 @@ def main():
     proximo = lambda: lotes(treino, c.contexto, lote, rng, dev)
     lotes_val = [lotes(val, c.contexto, lote, rng_val, dev) for _ in range(8)]
 
-    passos = 300 if a.rapido else 30_000
-    marcos = [0, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800, 20000, passos]
+    passos = 300 if a.rapido else 40_000
+    marcos = [0, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800, 25000, passos]
     marcos = sorted({m for m in marcos if m <= passos})
     linha = {"prompts": PROMPTS, "marcos": []}
     ger = torch.Generator(device=dev)
@@ -117,7 +117,7 @@ def main():
     torch.save({"config": c.dict(), "estado": modelo.state_dict()}, os.path.join(a.saida, "historias.pt"))
 
     prompts_ids = [_tok.codificar(p) for p in PROMPTS]
-    exportar(modelo, a.saida, "historias", prompts_ids, extra={"tokenizador": "tokenizador-historias.json", "perda_validacao": hist["validacao"][-1]})
+    exportar(modelo, a.saida, "historias", prompts_ids, extra={"tokenizador": "tokenizador-historias.json", "prompts": PROMPTS, "perda_validacao": hist["validacao"][-1]})
 
     curtas = [t.strip() for t in val_txt if 200 < len(t) < 700]
     random.seed(3)

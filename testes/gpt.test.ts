@@ -26,3 +26,13 @@ describe.each(modelos.length ? modelos : ['(nenhum modelo exportado)'])('GPT %s'
     }
   })
 })
+
+describe.each(modelos.length ? modelos : ['(nenhum)'])('tokenizador do modelo %s', (nome) => {
+  it.skipIf(!modelos.length)('codifica os prompts como o Python', async () => {
+    const { Tokenizador } = await import('../nucleo/tokenizador')
+    const m: Manifesto & { prompts?: string[] } = JSON.parse(readFileSync(`${pasta}${nome}.json`, 'utf8'))
+    if (!m.prompts || !m.tokenizador) return
+    const t = new Tokenizador(JSON.parse(readFileSync(`${pasta}${m.tokenizador}`, 'utf8')))
+    m.prompts.forEach((p, i) => expect(t.codificar(p)).toEqual(m.referencias[i].ids))
+  })
+})
