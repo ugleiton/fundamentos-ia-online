@@ -4,13 +4,13 @@ import { br, passosDaSoma } from '@nucleo/neuronio'
 
 // Mostra a soma ponderada como o processador a executa: uma multiplicação e
 // uma soma por vez, guardando o resultado parcial num "acumulador".
-const props = withDefaults(defineProps<{ x?: number[]; w?: number[]; b?: number; nomes?: string[] }>(), {
-  x: () => [0.9, 0.7, 1], w: () => [2, 3, -2.5], b: -1.5, nomes: () => [],
+const props = withDefaults(defineProps<{ x?: number[]; w?: number[]; b?: number; semVies?: boolean }>(), {
+  x: () => [0.9, 0.7, 1], w: () => [2, 3, -2.5], b: -1.5, semVies: false,
 })
 const passo = ref(0)
 const passos = computed(() => passosDaSoma(props.x, props.w, props.b))
 const atual = computed(() => passos.value[passo.value])
-const rotulos = computed(() => passos.value.map((p) => (p.i < 0 ? 'começa pelo viés' : `multiplica x[${p.i}] por w[${p.i}] e soma`)))
+const rotulos = computed(() => passos.value.map((p) => (p.i < 0 ? (props.semVies ? 'começa em zero' : 'começa pelo viés') : `multiplica x[${p.i}] por w[${p.i}] e soma`)))
 const multiplicacoes = computed(() => passo.value)
 </script>
 
@@ -29,14 +29,14 @@ const multiplicacoes = computed(() => passo.value)
           <small>w[{{ i }}]</small>{{ br(v) }}
         </span>
       </div>
-      <div class="fila">
+      <div v-if="!semVies" class="fila">
         <span class="rot">b</span>
         <span class="caixa" :class="{ ativa: atual.i === -1, neg: b < 0 }"><small>viés</small>{{ br(b) }}</span>
       </div>
     </div>
     <div class="ula">
       <div class="op" aria-live="polite">
-        <template v-if="atual.i < 0">acumulador ← b = <b>{{ br(b, 2) }}</b></template>
+        <template v-if="atual.i < 0">acumulador ← {{ semVies ? '0' : 'b' }} = <b>{{ br(b, 2) }}</b></template>
         <template v-else>
           acumulador ← {{ br(passos[passo - 1].acumulado, 2) }} + ({{ br(x[atual.i]) }} × {{ br(w[atual.i]) }})
           = <b>{{ br(atual.acumulado, 2) }}</b>
@@ -45,7 +45,7 @@ const multiplicacoes = computed(() => passo.value)
       <div class="contadores">
         <span>multiplicações: <b>{{ multiplicacoes }}</b></span>
         <span>somas: <b>{{ multiplicacoes }}</b></span>
-        <span>números guardados: <b>{{ 2 * x.length + 2 }}</b></span>
+        <span>números guardados: <b>{{ 2 * x.length + (semVies ? 1 : 2) }}</b></span>
       </div>
     </div>
     <PassoAPasso v-model="passo" :total="passos.length" :rotulos="rotulos" />
