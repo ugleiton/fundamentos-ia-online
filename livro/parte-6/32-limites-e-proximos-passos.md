@@ -56,21 +56,31 @@ quase sempre.
 
 ## Mexa
 
-O modelo de histórias nunca leu sobre geografia. À esquerda, uma pergunta
-sem a resposta no texto. À direita, a mesma pergunta, mas com a informação
-dada antes. Os textos são editáveis.
+O modelo de histórias completa uma frase sobre um presente. À esquerda, ele
+não tem como saber qual foi o presente. À direita, a mesma frase vem depois de
+uma informação. Os textos são editáveis.
 
 <Experimento titulo="Alucinação e fonte" numero="32.1">
   <Alucinacao
-    sem-fonte="Lia perguntou à professora: qual é a capital da Austrália? A professora sorriu e respondeu: a capital da Austrália é"
-    fonte="Na aula de geografia, a professora contou que a capital da Austrália é Camberra. No dia seguinte, " />
+    sem-fonte="No aniversário, Lia ganhou um presente da mãe. Era um"
+    fonte="A mãe de Lia comprou um patinete vermelho. " />
 </Experimento>
 
-Sem a fonte, o modelo completa com qualquer palavra que **pareça** um lugar.
-Com a fonte, ele tende a copiar a resposta, porque uma das coisas que a
-atenção aprende primeiro é procurar no texto o que veio depois de um trecho
-parecido. Tente trocar "Camberra" por outro nome, até inventado: o modelo copia
-o que estiver lá. Ele não sabe qual é a verdade, só o que está no contexto.
+Sem a fonte, olhe a lista de palpites: o modelo espalha a aposta entre
+continuações **plausíveis** ("brinquedo", "vestido", "presente"...), e
+qualquer uma delas sairia escrita com a mesma fluência. Com a fonte, ele copia: "patinete
+vermelho". Uma das primeiras coisas que a atenção aprende é procurar no texto
+o que veio depois de um trecho parecido e repetir.
+
+Troque "patinete vermelho" por algo improvável, como "dinossauro de pano" ou
+"violino". O modelo copia do mesmo jeito. Ele não sabe qual é a verdade, só o
+que está no contexto.
+
+Esse truque tem limite num modelo pequeno. Tente
+"Lia tinha um amigo chamado Caio. Caio adorava jogar bola. O melhor amigo de
+Lia se chamava": ele responde "Samuel", ignorando a fonte. A frase não tem o
+padrão que ele aprendeu a copiar. Modelos grandes fazem isso muito melhor, mas
+também falham às vezes.
 
 ## Na ponta do lápis
 

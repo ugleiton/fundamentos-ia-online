@@ -21,10 +21,14 @@ const perguntas = [
     explicacao: 'É uma segunda tabela, como a de embeddings, mas indexada pela posição. As duas linhas são somadas.',
   },
   {
-    pergunta: 'No mapa de semelhança entre posições, o que indica a faixa clara ao longo da diagonal?',
-    opcoes: ['Posições vizinhas têm vetores parecidos', 'Todas as posições são iguais', 'O modelo não aprendeu nada'],
+    pergunta: 'No mapa de semelhança entre as posições aprendidas, o que se vê?',
+    opcoes: [
+      'As primeiras posições são bem diferentes das demais; depois, cada posição é quase igual às vizinhas',
+      'Todas as posições são idênticas',
+      'As posições pares são parecidas entre si e as ímpares também',
+    ],
     certa: 0,
-    explicacao: 'O modelo aprendeu que a posição 10 se parece com a 11 e pouco com a 40: proximidade no texto virou proximidade de vetor.',
+    explicacao: 'Nas primeiras posições há pouquíssimo contexto, e o modelo precisa se comportar diferente; depois, a posição muda devagar, e posições vizinhas ficam com cosseno acima de 0,9.',
   },
 ]
 </script>
@@ -74,8 +78,16 @@ vetores.
   <PosicoesGPT />
 </Experimento>
 
-Sem as posições, o modelo ainda sabe palavras e combinações, mas perde a
-noção de sequência: repete trechos, volta atrás, embaralha.
+No mapa, cada quadradinho compara duas posições: quanto mais forte a cor, mais
+parecidos os vetores. As primeiras posições (canto de cima, à esquerda) são
+bem diferentes de todas as outras: ali há pouquíssimo texto para olhar, e o
+modelo precisa agir de outro jeito. Depois, a cor muda devagar: cada posição é
+quase igual às vizinhas e vai se afastando das distantes. Ninguém programou
+isso; o modelo aprendeu que a distância no texto importa.
+
+À direita, sem as posições, o modelo ainda sabe palavras e combinações, mas
+perde a noção de sequência e entra em laço: "de um menino de um menino de um
+menino...".
 
 ## Na ponta do lápis
 

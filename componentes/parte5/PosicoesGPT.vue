@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { br } from '@nucleo/neuronio'
 import { usarModelo } from '../base/usarModelo'
 
 // O que o modelo aprendeu sobre posições, e o que acontece se tirarmos essa informação.
@@ -18,7 +19,18 @@ async function comparar() {
   saidas.value = { com: m.tok.value!.decodificar(a.gerados), sem: m.tok.value!.decodificar(b.gerados) }
   ocupado.value = false
 }
-const cor = (v: number) => `color-mix(in srgb, ${v >= 0 ? 'var(--c-pos)' : 'var(--c-neg)'} ${Math.min(100, Math.abs(v) * 100)}%, var(--vp-c-bg))`
+// Escala relativa: os cossenos ficam todos altos, então pintamos do menor ao maior fora da diagonal.
+const faixa = computed(() => {
+  const s = sim.value
+  if (!s) return [0, 1]
+  let lo = Infinity, hi = -Infinity
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (i !== j) { lo = Math.min(lo, s[i * N + j]); hi = Math.max(hi, s[i * N + j]) }
+  return [lo, hi]
+})
+const cor = (v: number) => {
+  const f = Math.max(0, Math.min(1, (v - faixa.value[0]) / (faixa.value[1] - faixa.value[0] || 1)))
+  return `color-mix(in srgb, var(--c-saida) ${Math.round(f * 100)}%, var(--vp-c-bg))`
+}
 </script>
 
 <template>
@@ -30,7 +42,7 @@ const cor = (v: number) => `color-mix(in srgb, ${v >= 0 ? 'var(--c-pos)' : 'var(
         <div v-if="sim" class="grade" :style="{ '--n': N }" role="img" aria-label="Mapa de semelhança entre posições">
           <i v-for="k in N * N" :key="k" :style="{ background: cor(sim[k - 1]) }" />
         </div>
-        <p class="leg"><i :style="{ background: 'var(--c-pos)' }" /> parecidos &nbsp; <i :style="{ background: 'var(--c-neg)' }" /> opostos</p>
+        <p class="leg">cor clara = cosseno {{ br(faixa[0], 2) }} &nbsp;·&nbsp; cor forte = {{ br(faixa[1], 2) }}</p>
       </div>
       <div>
         <p class="rot">Continuação gulosa, com e sem os vetores de posição</p>

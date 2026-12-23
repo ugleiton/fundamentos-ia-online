@@ -25,7 +25,7 @@ const perguntas = [
 
 <span class="etiqueta">Parte 4 · Capítulo 16</span>
 
-<p class="abertura">Depois do tokenizador, "gato" é o número 1.523. Mas esse
+<p class="abertura">Depois do tokenizador, " gato" (com o espaço) é o número 839. Mas esse
 número não diz nada: não está perto de "cachorro" nem longe de "parede". O
 embedding transforma cada token num ponto de um mapa onde a distância tem
 significado.</p>
