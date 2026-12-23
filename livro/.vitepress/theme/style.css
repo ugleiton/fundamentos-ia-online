@@ -1,0 +1,79 @@
+:root {
+  --vp-font-family-base: 'Source Serif 4 Variable', Georgia, serif;
+  --vp-font-family-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --fonte-titulo: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  --vp-c-brand-1: #5b3fd0;
+  --vp-c-brand-2: #6f55dc;
+  --vp-c-brand-3: #5b3fd0;
+  --vp-c-brand-soft: rgba(91, 63, 208, 0.12);
+
+  /* Cores fixas do livro: o leitor aprende uma vez e reconhece sempre. */
+  --c-entrada: #1f6fd1;
+  --c-pos: #138a4a;
+  --c-neg: #d0640d;
+  --c-saida: #7a3fd8;
+  --c-neutro: #6b7280;
+  --c-entrada-soft: rgba(31, 111, 209, 0.12);
+  --c-pos-soft: rgba(19, 138, 74, 0.12);
+  --c-neg-soft: rgba(208, 100, 13, 0.14);
+  --c-saida-soft: rgba(122, 63, 216, 0.12);
+
+  --exp-fundo: #fbfaf7;
+  --exp-borda: #e6e2d8;
+  --papel: #fffdf8;
+}
+.dark {
+  --vp-c-brand-1: #a594ff;
+  --vp-c-brand-2: #8f7bf5;
+  --vp-c-brand-3: #6f55dc;
+  --c-entrada: #6aa9ff;
+  --c-pos: #4cc985;
+  --c-neg: #ffa45c;
+  --c-saida: #b892ff;
+  --c-neutro: #9ca3af;
+  --c-entrada-soft: rgba(106, 169, 255, 0.14);
+  --c-pos-soft: rgba(76, 201, 133, 0.14);
+  --c-neg-soft: rgba(255, 164, 92, 0.15);
+  --c-saida-soft: rgba(184, 146, 255, 0.15);
+  --exp-fundo: #1d1c22;
+  --exp-borda: #34323c;
+  --papel: #1b1b1f;
+}
+
+.vp-doc { font-size: 17.5px; line-height: 1.72; }
+.vp-doc h1, .vp-doc h2, .vp-doc h3, .VPHero .name, .VPHero .text, .VPFeature .title {
+  font-family: var(--fonte-titulo);
+  letter-spacing: -0.01em;
+}
+.vp-doc h1 { font-size: 2.4rem; line-height: 1.15; font-weight: 750; }
+.vp-doc h2 { font-weight: 700; border-top: none; margin-top: 56px; }
+.vp-doc h2::before {
+  content: ''; display: block; width: 36px; height: 4px; border-radius: 2px;
+  background: var(--vp-c-brand-1); margin-bottom: 14px;
+}
+.vp-doc table { font-family: system-ui, sans-serif; font-size: 15px; }
+.vp-doc .custom-block { font-family: system-ui, sans-serif; font-size: 15.5px; }
+.vp-doc .custom-block.details summary { font-weight: 600; }
+.VPSidebar, .VPNav, .VPDocAsideOutline, .VPDocFooter { font-family: system-ui, sans-serif; }
+
+.vp-doc .abertura {
+  font-size: 1.22rem; line-height: 1.6; color: var(--vp-c-text-2);
+  border-left: 4px solid var(--vp-c-brand-1); padding-left: 18px; margin: 18px 0 30px;
+}
+.vp-doc .etiqueta {
+  display: inline-block; font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--vp-c-brand-1);
+}
+
+/* Palavras coloridas no texto: sempre combinadas com o próprio termo. */
+.t-entrada { color: var(--c-entrada); font-weight: 650; }
+.t-pos { color: var(--c-pos); font-weight: 650; }
+.t-neg { color: var(--c-neg); font-weight: 650; }
+.t-saida { color: var(--c-saida); font-weight: 650; }
+
+mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

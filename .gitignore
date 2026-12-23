@@ -1,0 +1,9 @@
+node_modules/
+livro/.vitepress/dist/
+livro/.vitepress/cache/
+treino/saida/
+treino/dados/
+__pycache__/
+capturas/
+.obsidian/
+PLANO.md

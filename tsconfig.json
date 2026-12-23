@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler",
+    "strict": true, "jsx": "preserve", "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": ["vite/client", "node"], "skipLibCheck": true, "noEmit": true,
+    "baseUrl": ".", "paths": { "@nucleo/*": ["nucleo/*"], "@comp/*": ["componentes/*"] }
+  },
+  "include": ["nucleo", "componentes", "testes", "livro/.vitepress/**/*.ts"],
+  "exclude": ["livro/.vitepress/dist", "livro/.vitepress/cache"]
+}
