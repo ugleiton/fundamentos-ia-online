@@ -20,7 +20,7 @@ mapa de palavras) rodaram só em CPU.
 | Dígitos | 14 | rede 784 → 32 → 16 → 10, ReLU | 25.818 | MNIST: 60 mil imagens, com pequenas rotações e deslocamentos | 30 épocas, Adam; 96,6% de acerto no teste |
 | Mapa de palavras | 16 | word2vec skip-gram, 48 dimensões | — | 900 mil histórias; 2.500 palavras no mapa | CPU; projeção em 2D com t-SNE |
 | Histórias | 15 a 26, 32 | GPT, 6 blocos, 8 cabeças, vetores de 256, contexto 256 | 5,85 milhões | 1,4 milhão de histórias; tokenizador BPE de 4.096 tokens | 40.000 passos, lotes de 64 × 256 tokens |
-| Conversa | 27, 28 | o modelo de histórias, ajustado | 5,85 milhões | 60 mil diálogos gerados + 8 mil histórias | 6.000 passos, perda só nas falas do assistente |
+| Conversa | 27, 28 | o modelo de histórias, ajustado | 5,85 milhões | 60 mil diálogos gerados + 8 mil histórias | 6.000 passos, ~6 minutos, perda só nas falas do assistente |
 | Música | 29 | GPT, 6 blocos, 6 cabeças, vetores de 192, contexto 512 | 2,78 milhões | 213 mil melodias ABC; um caractere por token (71) | 20.000 passos, ~33 minutos |
 | Código | 30 | GPT, 6 blocos, 8 cabeças, vetores de 256, contexto 256 | 4,98 milhões | 3.381 funções Python geradas; BPE de 696 tokens | 8.000 passos, ~11 minutos |
 

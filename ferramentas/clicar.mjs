@@ -11,7 +11,7 @@ await pag.goto(url, { waitUntil: 'networkidle' })
 await pag.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 100)) } })
 for (const b of await pag.getByRole('button', { name: new RegExp(botao) }).all()) { await b.click(); }
 await pag.waitForTimeout(5000)
-for (const b of await pag.getByRole('button', { name: /^(Analisar|Raio-X|Comparar|Gerar|▶ Gerar.*|♪ Compor|Escrever e testar)$/ }).all()) { await b.click(); await pag.waitForTimeout(1500) }
+for (const b of await pag.getByRole('button', { name: /^(Analisar|Raio-X|Comparar|Gerar|▶ Gerar.*|♪ Compor|Escrever e testar|Me conta uma história sobre um dragão\.)$/ }).all()) { await b.click(); await pag.waitForTimeout(1500) }
 await pag.waitForTimeout(Number(process.env.ESPERA ?? 3000))
 const exps = await pag.locator('.experimento').all()
 for (let i = 0; i < exps.length; i++) await exps[i].screenshot({ path: `${pasta}/${prefixo}-exp${i + 1}.png` })

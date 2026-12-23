@@ -80,3 +80,6 @@ mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 
 /* Sem ligaduras no código: "==" e "!=" aparecem como o leitor digitaria. */
 code, pre, kbd, samp, textarea, .vp-doc [class*='language-'] code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
+/* Também nos componentes: "<|usuario|>" deve aparecer como está escrito. */
+:root, body { font-variant-ligatures: no-contextual; }
+[class*='tok'], [class*='tk'], .toks span, code { font-feature-settings: 'liga' 0, 'calt' 0; }
