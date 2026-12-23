@@ -61,12 +61,19 @@ arraste.
 
 Coisas para tentar:
 
-- Procure **gato**, **feliz**, **correu**, **vermelho**, **mãe**. Veja quem são
-  os vizinhos.
-- Nas contas, o exemplo é **menino − menina + mãe**: "o que está para mãe
-  assim como menino está para menina?". Com sorte, aparece **pai**.
-- As contas nem sempre funcionam. O mapa foi feito com histórias infantis,
-  não com o português inteiro.
+- Procure **gato**, **sorvete**, **correu**, **vermelho**, **dragão**. Veja
+  quem são os vizinhos: bichos com bichos, doces com doces, verbos de
+  movimento com verbos de movimento.
+- Nas contas, o exemplo é **rei − homem + mulher**: "o que está para mulher
+  assim como rei está para homem?". A resposta do mapa é **rainha**, com
+  cosseno 0,96. Ninguém ensinou isso: a diferença entre "homem" e "mulher"
+  virou uma direção no espaço, e somar essa direção a "rei" leva perto de
+  "rainha".
+- Tente **menino − menina + rainha**, ou **cachorro − cachorrinho +
+  gatinho**. As contas nem sempre funcionam: o mapa foi feito com histórias
+  infantis, não com o português inteiro.
+- As 40 palavras mais comuns ("o", "e", "mãe", "menino"...) ficaram de fora:
+  aparecem em quase todo contexto e acabam no meio de tudo.
 
 ## Na ponta do lápis
 
@@ -132,8 +139,8 @@ escolhida com as 2.500 palavras: 2.500 produtos escalares de 48 números, umas
 - **O mapa 2D engana um pouco.** Projetar 48 dimensões em 2 sempre distorce.
   Duas palavras podem parecer próximas no desenho e ter cosseno baixo. Confie
   na lista de vizinhos, que usa os 48 números.
-- **Parecido não é sinônimo.** "Feliz" e "triste" costumam ficar perto,
-  porque aparecem nos mesmos lugares ("ela ficou muito ___"). O mapa mede
+- **Parecido não é sinônimo.** "Subiu" e "desceu" têm cosseno 0,86 neste mapa,
+  porque aparecem nos mesmos lugares ("o gato ___ da árvore"). O mapa mede
   contexto, não significado.
 - **Num LLM, o embedding é só o começo.** O vetor de "manga" é o mesmo em
   "manga da camisa" e "manga madura". Quem resolve isso é a atenção, na

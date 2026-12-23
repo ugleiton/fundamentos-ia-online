@@ -115,7 +115,7 @@ escalares por par (1 verdadeiro e 3 falsos) e atualiza os vetores. Em poucos
 segundos, são centenas de milhares de pares.
 
 O mapa do capítulo 16 foi feito do mesmo jeito, mas com 48 dimensões, cerca de
-900 mil histórias e algumas horas de CPU. Duas dimensões são pouco para
+900 mil histórias e menos de uma hora de CPU. Duas dimensões são pouco para
 representar bem muitas palavras; com 48, sobra espaço para "gato" estar perto
 de "cachorro" numa direção e perto de "miau" em outra.
 

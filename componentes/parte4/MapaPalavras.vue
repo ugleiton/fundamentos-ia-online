@@ -11,7 +11,7 @@ const erro = ref('')
 const busca = ref('gato')
 const zoom = ref(1)
 const centro = ref<[number, number]>([0.5, 0.5])
-const a = ref('menino'), b = ref('menina'), c = ref('mãe')
+const a = ref('rei'), b = ref('homem'), c = ref('mulher')
 
 onMounted(async () => {
   try {
