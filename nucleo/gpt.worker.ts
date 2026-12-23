@@ -5,7 +5,7 @@
  * entre chamadas: digitar uma letra a mais não recalcula a frase inteira.
  */
 import { distribuicao, aleatorio, sortear, maiores, softmax, type OpcoesAmostra } from './amostragem'
-import { GPT, type Captura, type Estado } from './gpt'
+import { GPT, type Ablacao, type Captura, type Estado } from './gpt'
 
 let gpt: GPT | null = null
 let estado: Estado | null = null
@@ -33,6 +33,8 @@ type Msg =
   | { id: number; tipo: 'proximos'; ids: number[]; k: number; temperatura?: number }
   | { id: number; tipo: 'gerar'; ids: number[]; n: number; opcoes: OpcoesAmostra; semente: number; parar: number[] }
   | { id: number; tipo: 'raiox'; ids: number[] }
+  | { id: number; tipo: 'ablacao'; ids: number[]; ablacao: Ablacao; n: number }
+  | { id: number; tipo: 'posicoes'; n: number }
   | { id: number; tipo: 'parar' }
 
 let cancelado = 0
@@ -71,8 +73,32 @@ self.onmessage = async (e: MessageEvent<Msg>) => {
       const caps: Captura[] = []
       const l = avancar(m.ids, caps)
       const p = softmax(l)
-      responder({ fim: true, capturas: caps, top: maiores(p, 8).map((i) => ({ id: i, p: p[i] })) })
+      // Lente dos logits na última posição: a previsão "parcial" depois de cada camada.
+      const lente = caps[caps.length - 1].residual.map((r) => {
+        const q = softmax(gpt!.lente(r))
+        return maiores(q, 3).map((i) => ({ id: i, p: q[i] }))
+      })
+      responder({ fim: true, capturas: caps, lente, top: maiores(p, 8).map((i) => ({ id: i, p: p[i] })) })
       estado = null; feitos = []
+    } else if (m.tipo === 'ablacao') {
+      // Gera alguns tokens gulosamente com peças desligadas e mede o tamanho do fluxo residual.
+      const e = gpt!.novoEstado()
+      const caps: Captura[] = []
+      let l = gpt!.preencher(e, m.ids, caps, m.ablacao)
+      const normas = caps[caps.length - 1].residual.map((r) => Math.sqrt(r.reduce((s, v) => s + v * v, 0)))
+      const p = softmax(l)
+      const top = maiores(p, 5).map((i) => ({ id: i, p: p[i] }))
+      const gerados: number[] = []
+      for (let k = 0; k < m.n && e.t < gpt!.c.contexto; k++) {
+        let prox = 0
+        for (let i = 1; i < l.length; i++) if (l[i] > l[prox]) prox = i
+        gerados.push(prox)
+        if (prox === 1) break
+        l = gpt!.passo(e, prox, undefined, m.ablacao)
+      }
+      responder({ fim: true, normas, top, gerados })
+    } else if (m.tipo === 'posicoes') {
+      responder({ fim: true, sim: gpt!.similaridadePosicoes(m.n) })
     } else if (m.tipo === 'parar') {
       cancelado++
       responder({ fim: true })

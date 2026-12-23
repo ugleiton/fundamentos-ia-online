@@ -1,7 +1,7 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 import { withBase } from 'vitepress'
 import { Tokenizador } from '@nucleo/tokenizador'
-import type { ConfigGPT } from '@nucleo/gpt'
+import type { Ablacao, ConfigGPT } from '@nucleo/gpt'
 import type { OpcoesAmostra } from '@nucleo/amostragem'
 
 /** Tamanho aproximado de cada modelo, mostrado antes do download. */
@@ -34,7 +34,8 @@ export function usarModelo(nome: NomeModelo) {
         if (r.fim || r.pronto) { espera.delete(id); ok(r); return }
         cada?.(r)
       })
-      worker!.postMessage({ id, ...msg })
+      // JSON tira os proxies reativos do Vue, que o postMessage não consegue copiar.
+      worker!.postMessage({ id, ...JSON.parse(JSON.stringify(msg)) })
     })
   }
 
@@ -64,8 +65,11 @@ export function usarModelo(nome: NomeModelo) {
     return enviar({ tipo: 'gerar', ids, n, opcoes, semente, parar }, (r) => { if (r.token !== undefined) aoToken(r as never) })
   }
   const parar = () => (worker ? enviar({ tipo: 'parar' }) : Promise.resolve())
-  const raiox = (ids: number[]) => enviar({ tipo: 'raiox', ids }) as Promise<Resposta & { capturas: { atencao: Float32Array[][]; residual: Float32Array[] }[]; top: { id: number; p: number }[] }>
+  type Top = { id: number; p: number }[]
+  const raiox = (ids: number[]) => enviar({ tipo: 'raiox', ids }) as Promise<Resposta & { capturas: { atencao: Float32Array[][]; residual: Float32Array[] }[]; top: Top; lente: Top[] }>
+  const ablacao = (ids: number[], ab: Ablacao, n = 12) => enviar({ tipo: 'ablacao', ids, ablacao: ab, n }) as Promise<Resposta & { normas: number[]; top: Top; gerados: number[] }>
+  const posicoes = (n: number) => enviar({ tipo: 'posicoes', n }).then((r) => r.sim as Float32Array)
 
   onBeforeUnmount(() => worker?.terminate())
-  return { estado, progresso, erro, config, tok, carregar, proximos, gerar, parar, raiox, info: MODELOS[nome] }
+  return { estado, progresso, erro, config, tok, carregar, proximos, gerar, parar, raiox, ablacao, posicoes, info: MODELOS[nome] }
 }

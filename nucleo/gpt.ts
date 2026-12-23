@@ -17,6 +17,9 @@ type Camada = {
   m1W: Float32Array; m1B: Float32Array; m2W: Float32Array; m2B: Float32Array
 }
 
+/** Variações para os experimentos: desligar peças e ver o que acontece. */
+export type Ablacao = { semResidual?: boolean; semPosicao?: boolean; pular?: number[] }
+
 /** O que a página pode pedir para ver por dentro em cada passo. */
 export type Captura = {
   /** [camada][cabeça] → pesos de atenção sobre as posições 0..t */
@@ -128,16 +131,20 @@ export class GPT {
   novoEstado() { return new Estado(this.c) }
 
   /** Processa um token na posição estado.t e devolve os logits do próximo. */
-  passo(estado: Estado, id: number, captura?: Captura): Float32Array {
+  passo(estado: Estado, id: number, captura?: Captura, ab: Ablacao = {}): Float32Array {
     const { dim: D, cabecas: H, vocab: V } = this.c
     const dh = D / H
     const t = estado.t
     if (t >= this.c.contexto) throw new Error('contexto cheio')
     let x: Float32Array = new Float32Array(D)
-    for (let i = 0; i < D; i++) x[i] = this.tok[id * D + i] + this.pos[t * D + i]
+    for (let i = 0; i < D; i++) x[i] = this.tok[id * D + i] + (ab.semPosicao ? 0 : this.pos[t * D + i])
     captura?.residual.push(x.slice())
 
     this.camadas.forEach((L, li) => {
+      if (ab.pular?.includes(li)) {
+        // camada desligada: o cache precisa de algo nesta posição, mas ninguém a usa
+        captura?.atencao.push([]); captura?.residual.push(x.slice()); return
+      }
       const h = layerNorm(x, L.ln1g, L.ln1b)
       const qkv = linear(L.qkvW, L.qkvB, h, 3 * D)
       estado.k[li].set(qkv.subarray(D, 2 * D), t * D)
@@ -165,12 +172,13 @@ export class GPT {
       }
       captura?.atencao.push(pesosCabecas)
       const at = linear(L.saiW, L.saiB, y, D)
-      for (let i = 0; i < D; i++) x[i] += at[i]
+      if (ab.semResidual) x = at
+      else for (let i = 0; i < D; i++) x[i] += at[i]
       const h2 = layerNorm(x, L.ln2g, L.ln2b)
       const m1 = linear(L.m1W, L.m1B, h2, 4 * D)
       for (let i = 0; i < m1.length; i++) m1[i] = gelu(m1[i])
       const m2 = linear(L.m2W, L.m2B, m1, D)
-      x = x.map((v, i) => v + m2[i])
+      x = ab.semResidual ? m2 : x.map((v, i) => v + m2[i])
       captura?.residual.push(x.slice())
     })
 
@@ -180,12 +188,30 @@ export class GPT {
     return logits
   }
 
+  /** "Lente dos logits": o que o modelo diria se parasse neste ponto do fluxo residual. */
+  lente(x: Float32Array): Float32Array {
+    return linear(this.tok, null, layerNorm(x, this.lnfG, this.lnfB), this.c.vocab)
+  }
+
+  /** Cosseno entre os vetores de posição 0..n-1. */
+  similaridadePosicoes(n: number): Float32Array {
+    const D = this.c.dim, out = new Float32Array(n * n)
+    const norma = (i: number) => Math.sqrt(this.pos.subarray(i * D, (i + 1) * D).reduce((s, v) => s + v * v, 0))
+    const nr = Array.from({ length: n }, (_, i) => norma(i))
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      let s = 0
+      for (let d = 0; d < D; d++) s += this.pos[i * D + d] * this.pos[j * D + d]
+      out[i * n + j] = s / (nr[i] * nr[j])
+    }
+    return out
+  }
+
   /** Processa uma sequência inteira; devolve os logits do último token. */
-  preencher(estado: Estado, ids: number[], capturas?: Captura[]): Float32Array {
+  preencher(estado: Estado, ids: number[], capturas?: Captura[], ab: Ablacao = {}): Float32Array {
     let l: Float32Array = new Float32Array(this.c.vocab)
     for (const id of ids) {
       const cap = capturas ? { atencao: [], residual: [] } : undefined
-      l = this.passo(estado, id, cap)
+      l = this.passo(estado, id, cap, ab)
       if (cap) capturas!.push(cap)
     }
     return l
