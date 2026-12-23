@@ -77,3 +77,6 @@ mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Sem ligaduras no código: "==" e "!=" aparecem como o leitor digitaria. */
+code, pre, kbd, samp, textarea, .vp-doc [class*='language-'] code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
