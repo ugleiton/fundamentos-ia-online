@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Envia um treino para o Kaggle.
-# Uso: treino/kaggle/enviar.sh <slug> "<script.py> [args]" [kernel-fonte ...]
+# Uso: [GPU=0] treino/kaggle/enviar.sh <slug> "<script.py> [args]" [kernel-fonte ...]
 set -euo pipefail
+GPU="${GPU:-1}"
 slug="$1"; comando="$2"; shift 2
 pasta="$(mktemp -d)"
 fontes=$(printf '"%s",' "$@"); fontes="[${fontes%,}]"; [ "$#" -eq 0 ] && fontes="[]"
@@ -14,11 +15,15 @@ cat > "$pasta/kernel-metadata.json" <<J
   "language": "python",
   "kernel_type": "script",
   "is_private": true,
-  "enable_gpu": true,
+  "enable_gpu": $([ "$GPU" = 1 ] && echo true || echo false),
   "enable_internet": true,
   "dataset_sources": [],
   "competition_sources": [],
   "kernel_sources": ${fontes}
 }
 J
-kaggle kernels push -p "$pasta" --accelerator NvidiaTeslaT4
+if [ "$GPU" = 1 ]; then
+  kaggle kernels push -p "$pasta" --accelerator NvidiaTeslaT4
+else
+  kaggle kernels push -p "$pasta"
+fi
