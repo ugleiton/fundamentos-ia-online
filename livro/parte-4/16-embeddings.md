@@ -133,6 +133,11 @@ Para a busca de vizinhos no mapa acima, a página calcula o cosseno da palavra
 escolhida com as 2.500 palavras: 2.500 produtos escalares de 48 números, umas
 120 mil multiplicações, em menos de um milésimo de segundo.
 
+É o algoritmo dos k vizinhos mais próximos, do
+[capítulo 13](../parte-3/13-overfitting#um-modelo-que-so-guarda-exemplos-os-k-vizinhos),
+com o cosseno no lugar da régua. A diferença é o que ele procura: lá, os
+vizinhos votavam numa classe; aqui, os vizinhos são a resposta.
+
 ## Onde a analogia falha
 
 ::: warning Onde a analogia falha

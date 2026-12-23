@@ -75,6 +75,10 @@ com máscara causal, treinada para prever o próximo token. [Cap. 24](../parte-5
 **Guloso** (geração). Escolher sempre o token mais provável. Equivale a
 temperatura 0. [Cap. 26](../parte-5/26-gerar)
 
+**kNN** (*k-nearest neighbors*, k vizinhos mais próximos). Classificar um
+caso novo pela votação dos k exemplos guardados mais parecidos com ele. Não
+tem treino; o k controla o quanto ele decora. [Cap. 13](../parte-3/13-overfitting)
+
 **Lente dos logits.** Aplicar a saída do modelo a um vetor intermediário para
 ver o palpite parcial depois de cada bloco. [Cap. 24](../parte-5/24-raio-x)
 

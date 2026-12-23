@@ -22,6 +22,16 @@ const perguntas = [
     certa: 1,
     explicacao: 'Ele é a "prova surpresa": exemplos guardados à parte, que mostram se o modelo generaliza.',
   },
+  {
+    pergunta: 'Um kNN com k = 1 acerta 100% do treino e 79% das frutas novas. O que acontece com k = 9?',
+    opcoes: [
+      'Acerta 100% dos dois',
+      'Acerta menos no treino e mais nas frutas novas, porque a maioria vence as etiquetas erradas',
+      'Acerta mais no treino e menos nas novas',
+    ],
+    certa: 1,
+    explicacao: 'Com mais vizinhos votando, uma etiqueta errada isolada perde a votação. O modelo para de decorar o ruído: o treino cai para 80% e as novas sobem para 93%.',
+  },
 ]
 </script>
 
@@ -76,6 +86,73 @@ Observe:
 
 No gráfico da direita, a linha azul (treino) só desce; a laranja
 (validação) desce e depois sobe. O melhor modelo está no fundo da laranja.
+
+## Um modelo que só guarda exemplos: os k vizinhos
+
+Existe um jeito de classificar sem ajustar peso nenhum: guardar todos os
+exemplos de treino e, quando chegar um caso novo, perguntar aos mais
+parecidos. É o algoritmo dos **k vizinhos mais próximos** (em inglês,
+*k-nearest neighbors*, ou **kNN**).
+
+::: tip Intuição: diga-me com quem andas
+Você acha uma fruta sem etiqueta na feira. Olha as frutas mais parecidas com
+ela, em tamanho e cor. Se das 5 mais parecidas, 4 são laranjas, você aposta
+que é laranja. O "k" é quantas você consulta antes de decidir.
+:::
+
+No plano abaixo, cada fruta tem dois números: o tamanho (eixo horizontal) e o
+quanto a casca é alaranjada (eixo vertical). Limões ficam embaixo à esquerda;
+laranjas, em cima à direita. Como na vida real, algumas frutas do treino
+vieram com a etiqueta errada (cerca de uma em dez). A fruta com **?** é a
+nova; o círculo tracejado alcança os seus k vizinhos, e a barra mostra os
+votos.
+
+<Experimento titulo="A fruta que pergunta aos vizinhos" numero="13.2">
+  <VizinhosFrutas />
+</Experimento>
+
+Observe:
+
+1. **k = 1**: a decisão é a do único vizinho mais perto. O fundo vira uma
+   colcha de retalhos, com ilhas em volta de cada etiqueta errada. O acerto no
+   treino é **100%** (cada fruta é a própria vizinha mais perto), mas nas 400
+   frutas novas (estas, com a etiqueta certa) cai para **79%**. É o mesmo sobreajuste da curva de grau 12:
+   o modelo decorou o ruído.
+2. **k = 9**: as ilhas somem e a fronteira fica suave. O treino cai para
+   80%, porque as frutas com etiqueta errada agora são vencidas pela maioria,
+   e as frutas novas sobem para **93%**.
+3. **k = 59**: quase todo o treino vota em toda fruta. A decisão vira "a
+   classe mais comum", e o acerto nas novas despenca para **50%**, o mesmo que
+   chutar. É o subajuste, como a reta de grau 1.
+
+O k faz aqui o papel que o grau fazia no polinômio: pequeno demais decora,
+grande demais não enxerga nada. E o jeito de escolher é o mesmo: testar em
+exemplos que ficaram de fora.
+
+Para medir "o mais parecido", o kNN usa a distância entre os pontos, a mesma
+da geometria da escola:
+
+$$
+d(a, b) = \sqrt{(a_1 - b_1)^2 + (a_2 - b_2)^2}
+$$
+
+Com 48 números em vez de 2, a conta é a mesma, só com 48 termos dentro da
+raiz.
+
+### kNN e redes neurais
+
+| | kNN | Rede neural |
+|---|---|---|
+| Treino | Nenhum: só guarda os exemplos | Ajusta os pesos com o gradiente |
+| O que fica guardado | Todos os exemplos | Só os pesos |
+| Custo de cada resposta | Comparar com todos os exemplos | Algumas multiplicações de matrizes |
+| Controle de complexidade | O k | Tamanho da rede, regularização |
+
+O kNN não desaparece quando chegam as redes. Ele volta no
+[capítulo 16](../parte-4/16-embeddings): depois que uma rede transforma
+palavras em vetores, "achar as palavras mais parecidas" é exatamente buscar
+os vizinhos mais próximos. Os sistemas que buscam documentos para um
+assistente responder fazem o mesmo, com milhões de vetores.
 
 ## Na ponta do lápis
 
@@ -137,6 +214,12 @@ ninguém perceba. Esse "vazamento" é um dos erros mais comuns na prática.
 - **Decorar às vezes é desejável.** Um modelo de linguagem que sabe a
   capital da França "decorou" um fato. O problema é decorar ruído, não
   decorar fatos.
+- **No kNN, a régua importa.** Se o tamanho fosse medido em milímetros e a
+  cor de 0 a 1, a distância seria quase só tamanho, e a cor não votaria. Por
+  isso os números são postos na mesma escala antes. E com centenas de
+  dimensões, todos os pontos ficam quase à mesma distância uns dos outros; o
+  kNN só funciona bem nesses casos quando os vetores vêm de uma rede que já
+  aproximou o que é parecido.
 :::
 
 ## Confira
