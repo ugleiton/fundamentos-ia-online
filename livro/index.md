@@ -11,37 +11,47 @@ hero:
     - theme: alt
       text: Ver o sumário
       link: /sumario
-features:
-  - icon: ⚖️
-    title: Um neurônio decide
-    details: Pesos, viés e ativação. Você ajusta os controles e vê a decisão mudar.
-  - icon: 🧮
-    title: Matrizes sem medo
-    details: Multiplicação de matrizes animada, linha por coluna, e tensores que você gira e fatia.
-  - icon: ⛰️
-    title: Como a rede aprende
-    details: Descida do gradiente e backpropagation, com uma rede treinando ao vivo no seu navegador.
-  - icon: 🔤
-    title: Palavras viram números
-    details: Tokens, embeddings e um mapa onde palavras parecidas moram perto.
-  - icon: 🔍
-    title: Por dentro do GPT
-    details: Atenção, o bloco Transformer e um modelo de verdade aberto camada por camada.
-  - icon: 💬🎵💻
-    title: Três ofícios
-    details: A mesma máquina conversa, compõe melodias e escreve código, rodando dentro da página.
 ---
 
-<div class="vp-doc" style="max-width: 760px; margin: 56px auto 0; padding: 0 24px;">
+<div class="inicio">
 
-## A ideia em duas frases
+## Seis partes, uma escada
 
-Um neurônio artificial **pesa informações e toma uma decisão**. Um modelo de
-linguagem faz isso milhões de vezes para decidir **qual é o próximo
-pedaço**: se o pedaço é uma palavra, ele conversa; se é uma nota, compõe; se
-é código, programa.
+<p class="sub">Cada parte usa só o que veio antes. Clique para começar de onde quiser.</p>
 
-O livro inteiro é a ponte entre essas duas frases. Para atravessá-la, basta
-saber somar, multiplicar e ler um gráfico. O resto é explicado no caminho.
+<TrilhaInicio />
+
+<div class="duas">
+<div>
+
+## Experimente agora
+
+<p class="sub">Este é o primeiro experimento do livro. Mexa nos controles: um
+neurônio pesa três informações e decide se vale levar o guarda-chuva.</p>
+
+A ideia toda do livro está aqui: um neurônio **pesa informações e toma uma
+decisão**. Um modelo de linguagem faz isso milhões de vezes para escolher
+**o próximo pedaço** de texto. Se o pedaço é uma palavra, ele conversa; se é
+uma nota, compõe; se é código, programa.
+
+Para chegar lá, basta saber somar, multiplicar e ler um gráfico. O resto é
+explicado no caminho.
+
+</div>
+<div>
+
+<Experimento titulo="Levo o guarda-chuva?" numero="1.1">
+  <NeuronioGuardaChuva :missoes="false" />
+</Experimento>
+
+</div>
+</div>
+
+## Modelos de verdade, no seu navegador
+
+<p class="sub">Treinados do zero para este livro, com dados abertos. Rodam na
+sua máquina, sem servidor: nada do que você digita sai daqui.</p>
+
+<ModelosInicio />
 
 </div>

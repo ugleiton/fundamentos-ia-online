@@ -83,3 +83,19 @@ code, pre, kbd, samp, textarea, .vp-doc [class*='language-'] code { font-variant
 /* Também nos componentes: "<|usuario|>" deve aparecer como está escrito. */
 :root, body { font-variant-ligatures: no-contextual; }
 [class*='tok'], [class*='tk'], .toks span, code { font-feature-settings: 'liga' 0, 'calt' 0; }
+
+/* Página inicial: título em degradê e espaço para a ilustração. */
+:root {
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(110deg, var(--c-entrada) 0%, var(--vp-c-brand-1) 45%, var(--c-saida) 75%, var(--c-neg) 110%);
+}
+.VPHero .image-container { width: 100%; height: auto; transform: none; }
+@media (min-width: 960px) { .VPHero .image-container { width: 560px; } .VPHero .image { margin: 0 !important; } }
+.VPHero .image-bg { display: none; }
+.inicio { max-width: 1152px; margin: 0 auto; padding: 0 24px 64px; }
+.inicio h2 { font: 700 28px/1.2 var(--fonte-titulo); margin: 64px 0 6px; border: none; padding: 0; }
+.inicio .sub { color: var(--vp-c-text-2); margin: 0 0 22px; font-size: 17px; }
+.inicio .duas { display: grid; grid-template-columns: 5fr 6fr; gap: 36px; align-items: start; }
+.inicio .duas > div:first-child { position: sticky; top: 90px; }
+@media (max-width: 860px) { .inicio .duas { grid-template-columns: 1fr; } }
+@media (max-width: 959px) { .VPHero .image { margin: 0 auto 28px !important; } .VPHero .image-container { max-width: 420px; margin: 0 auto; } }
