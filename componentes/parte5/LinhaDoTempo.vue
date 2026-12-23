@@ -15,12 +15,17 @@ onMounted(async () => {
 })
 const marco = computed(() => d.value!.marcos[i.value])
 const h = computed(() => d.value!.historico)
-// Perda de validação mais próxima do marco escolhido.
-const perdaAgora = computed(() => {
-  const ps = h.value.passo
-  let k = 0
-  for (let j = 0; j < ps.length; j++) if (ps[j] <= marco.value.passo) k = j
-  return h.value.validacao[k]
+// Perda de validação no marco: exata ou interpolada entre duas medições.
+// Antes da primeira medição depois do passo 0, não há como saber (a queda ali é rápida demais).
+const perdaAgora = computed<number | null>(() => {
+  const ps = h.value.passo, vs = h.value.validacao, p = marco.value.passo
+  if (p === 0) return vs[0]
+  if (p < ps[1]) return null
+  for (let j = 1; j < ps.length; j++) if (ps[j] >= p) {
+    const f = (p - ps[j - 1]) / (ps[j] - ps[j - 1])
+    return vs[j - 1] + f * (vs[j] - vs[j - 1])
+  }
+  return vs[vs.length - 1]
 })
 const W = 560, H = 210, M = { e: 44, d: 12, t: 10, b: 40 }
 const maxPasso = computed(() => h.value.passo[h.value.passo.length - 1] || 1)
@@ -40,7 +45,8 @@ const fmtTok = (n: number) => (n >= 1e6 ? br(n / 1e6, 1) + ' milhões' : n >= 1e
     <p class="stats">
       passo <b>{{ marco.passo.toLocaleString('pt-BR') }}</b> ·
       tokens lidos: <b>{{ fmtTok(marco.tokens_vistos) }}</b> ·
-      perda: <b>{{ br(perdaAgora, 2) }}</b> (o modelo hesita entre ~<b>{{ Math.round(Math.exp(perdaAgora)).toLocaleString('pt-BR') }}</b> tokens)
+      <template v-if="perdaAgora !== null">perda: <b>{{ br(perdaAgora, 2) }}</b> (o modelo hesita entre ~<b>{{ Math.round(Math.exp(perdaAgora)).toLocaleString('pt-BR') }}</b> tokens)</template>
+      <template v-else>perda: medida só a cada {{ h.passo[1] }} passos; aqui, ela está despencando</template>
     </p>
     <svg :viewBox="`0 0 ${W} ${H}`" role="img" aria-label="Curva de perda durante o treino">
       <line v-for="t in ticks" :key="t" :x1="px(t)" :x2="px(t)" :y1="M.t" :y2="H - M.b" class="grade" />
@@ -49,7 +55,7 @@ const fmtTok = (n: number) => (n >= 1e6 ? br(n / 1e6, 1) + ' milhões' : n >= 1e
       <path :d="linha(h.treino)" class="treino" />
       <path :d="linha(h.validacao)" class="val" />
       <line :x1="px(marco.passo)" :x2="px(marco.passo)" :y1="M.t" :y2="H - M.b" class="agora" />
-      <circle :cx="px(marco.passo)" :cy="py(perdaAgora)" r="5" class="ponto" />
+      <circle v-if="perdaAgora !== null" :cx="px(marco.passo)" :cy="py(perdaAgora)" r="5" class="ponto" />
       <text :x="W - M.d" :y="H - 1" text-anchor="end" class="eixo">passos de treino</text>
     </svg>
     <p class="leg"><i class="treino" /> perda no treino &nbsp; <i class="val" /> perda em histórias que o modelo nunca viu</p>
