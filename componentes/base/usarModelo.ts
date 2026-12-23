@@ -68,8 +68,9 @@ export function usarModelo(nome: NomeModelo) {
   type Top = { id: number; p: number }[]
   const raiox = (ids: number[]) => enviar({ tipo: 'raiox', ids }) as Promise<Resposta & { capturas: { atencao: Float32Array[][]; residual: Float32Array[] }[]; top: Top; lente: Top[] }>
   const ablacao = (ids: number[], ab: Ablacao, n = 12) => enviar({ tipo: 'ablacao', ids, ablacao: ab, n }) as Promise<Resposta & { normas: number[]; top: Top; gerados: number[] }>
+  const logits = (ids: number[]) => enviar({ tipo: 'logits', ids }).then((r) => r.logits as Float32Array)
   const posicoes = (n: number) => enviar({ tipo: 'posicoes', n }).then((r) => r.sim as Float32Array)
 
   onBeforeUnmount(() => worker?.terminate())
-  return { estado, progresso, erro, config, tok, carregar, proximos, gerar, parar, raiox, ablacao, posicoes, info: MODELOS[nome] }
+  return { estado, progresso, erro, config, tok, carregar, proximos, gerar, parar, raiox, ablacao, posicoes, logits, info: MODELOS[nome] }
 }

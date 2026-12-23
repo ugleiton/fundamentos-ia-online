@@ -35,6 +35,7 @@ type Msg =
   | { id: number; tipo: 'raiox'; ids: number[] }
   | { id: number; tipo: 'ablacao'; ids: number[]; ablacao: Ablacao; n: number }
   | { id: number; tipo: 'posicoes'; n: number }
+  | { id: number; tipo: 'logits'; ids: number[] }
   | { id: number; tipo: 'parar' }
 
 let cancelado = 0
@@ -97,6 +98,8 @@ self.onmessage = async (e: MessageEvent<Msg>) => {
         l = gpt!.passo(e, prox, undefined, m.ablacao)
       }
       responder({ fim: true, normas, top, gerados })
+    } else if (m.tipo === 'logits') {
+      responder({ fim: true, logits: avancar(m.ids).slice() })
     } else if (m.tipo === 'posicoes') {
       responder({ fim: true, sim: gpt!.similaridadePosicoes(m.n) })
     } else if (m.tipo === 'parar') {
